@@ -1,0 +1,44 @@
+version: '3.8'
+
+services: 
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: selenium
+    restart: unless-stopped
+    shm_size: '2gb'
+    environment:
+      - SE_NODE_MAX_SESSIONS=5
+      - SE_NODE_SESSION_TIMEOUT=300
+    ports:
+      - "4444:4444"
+    networks:
+      - parser-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:4444/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  vacancy-parser:
+    build: 
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: vacancy-parser
+    restart: always
+    environment:
+      SELENIUM_HOST: selenium
+      SELENIUM_PORT: 4444
+      PASSWORD_SMTP: ${PASSWORD_SMTP}
+      EMAIL: ${EMAIL}
+      BOT_EMAIL: ${BOT_EMAIL}
+      TZ: Europe/Moscow
+      PYTHONUNBUFFERED: 1
+    depends_on:
+      - selenium
+    networks:
+      - parser-network
+
+networks:
+  parser-network:
+    driver: bridge

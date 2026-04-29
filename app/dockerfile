@@ -1,0 +1,16 @@
+FROM python:3.12
+
+# рабочая директория внутри контейнера
+WORKDIR /app
+
+# копируем зависимости
+COPY requirements.txt .
+
+# устанавливаем зависимости
+RUN pip install -r requirements.txt
+
+# копируем весь проект
+COPY . .
+
+# запускаем приложение
+CMD ["python", "main.py"]
